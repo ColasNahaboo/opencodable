@@ -1,5 +1,10 @@
 # History
 
+- v1.1.2-dev.1 2026-11-24 Bare command-line arguments are an OR grep:
+  `opencodable gem qwen` shows only the models whose ID or name matches one
+  of the arguments, case-insensitively — shorthand for `-include gem,qwen`,
+  with the same matching rules (plain words match anywhere, `*`/`?` globs)
+  and merged with `-include` when both are given.
 - v1.1.1 2026-11-24 `-news` no longer mails cost changes invisible at print
   precision: a derived `cost_task` can drift ~0.1% between refreshes, which on
   cheap models (e.g. $0.00046) moves the value below the 5-decimal display, so

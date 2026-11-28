@@ -31,7 +31,7 @@ import (
 )
 
 // version is displayed at the bottom of the -h help text.
-var version = "v1.1.1"
+var version = "v1.1.2-dev.1"
 
 // colList accumulates comma-separated -cols/-excols values. The flag may be
 // repeated and unions with the config-file default; output order always
@@ -169,7 +169,8 @@ func main() {
 
 	flag.Usage = func() {
 		out := flag.CommandLine.Output()
-		fmt.Fprintf(out, "Usage of %s:\n", os.Args[0])
+		fmt.Fprintf(out, "Usage of %s: [options] [pattern...]\n", os.Args[0])
+		fmt.Fprintln(out, "Bare patterns keep only the models whose ID or name matches one of them (case-insensitive OR grep).")
 		flag.PrintDefaults()
 		fmt.Fprintln(out, "\nBoolean options also accept -name=false (for example -paid=false) to override a value from opencodable.conf.")
 		fmt.Fprintf(out, "\nopencodable %s — https://github.com/ColasNahaboo/opencodable\n", version)
@@ -489,9 +490,13 @@ func buildColumns() (colSel, error) {
 
 // buildFilter validates the filter options (command line or config) and
 // returns the row selection. -missing defaults to keep: a row without a value
-// for a filtered metric is not pruned by that bound.
+// for a filtered metric is not pruned by that bound. Bare command-line
+// arguments (e.g. "opencodable gem qwen") join -include as an OR grep over
+// the model ID and name.
 func buildFilter(fs *flag.FlagSet) (table.Filter, error) {
-	f := table.Filter{Exclude: splitList(*exclude), Include: splitList(*include)}
+	include := splitList(*include)
+	include = append(include, fs.Args()...)
+	f := table.Filter{Exclude: splitList(*exclude), Include: include}
 	if optionSet(fs, "max-cost") {
 		f.MaxCost = maxCost
 	}

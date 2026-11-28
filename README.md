@@ -374,6 +374,9 @@ Pick one at a time; combining two is an error. Without a view, the main table is
 
 - `-exclude <patterns>`: hide models whose ID or name matches. Separate patterns with commas. Matching ignores case; `*` stands for any run of characters and `?` for one character. A plain word matches anywhere, so `-exclude grok` hides every Grok model.
 - `-include <patterns>`: show only the models that match.
+- Bare arguments: `opencodable gem qwen` is shorthand for `-include gem,qwen` —
+  an OR grep over the model ID and name, case-insensitive, same matching as
+  `-exclude`. Arguments merge with `-include` when both are given.
 - `-unavail <patterns>`: mark the models that refuse to serve your account — the API answers "this model is not available in your country". Same matching as `-exclude`. Marked models keep showing with `avail=no` until you add `-avail` (which is also a config-file default, so the marker survives cron runs). `-news` reports the marking and its notices carry `unavail=yes`.
 - `-max-cost <usd>`: hide models whose estimated cost per request is higher.
 - `-min-speed <tok/s>`: hide slower models (measured speed when available, otherwise the reported one).
@@ -572,5 +575,5 @@ This repository is developed by me, a human hobbyist in my personal time, acting
 
 ## History
 
-Version v1.1.1 2026-11-24.
+Version v1.1.2-dev.1 2026-11-24.
 See [HISTORY.md](HISTORY.md).

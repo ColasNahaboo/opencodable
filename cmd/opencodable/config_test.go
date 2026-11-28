@@ -122,6 +122,44 @@ func TestBuildFilterFromConfig(t *testing.T) {
 	}
 }
 
+// TestBuildFilterPositionalArgs: bare arguments act as an OR grep over the
+// model ID and name, merged with -include.
+func TestBuildFilterPositionalArgs(t *testing.T) {
+	writeConf(t, "")
+	fs := registerOptions(t)
+	if err := fs.Parse([]string{"gem", "qwen"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := applyConfig(fs); err != nil {
+		t.Fatal(err)
+	}
+	flt, err := buildFilter(fs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(flt.Include) != 2 || flt.Include[0] != "gem" || flt.Include[1] != "qwen" {
+		t.Errorf("Include = %v, want [gem qwen]", flt.Include)
+	}
+	if !flt.Included("x", "Qwen3.8 Max") || !flt.Included("google/gemini-4", "Gemini 4") || flt.Included("x", "GLM-5.3") {
+		t.Errorf("OR matching wrong: %+v", flt.Include)
+	}
+	// Mixed with -include: both sides keep.
+	fs = registerOptions(t)
+	if err := fs.Parse([]string{"-include", "deepseek", "gem"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := applyConfig(fs); err != nil {
+		t.Fatal(err)
+	}
+	flt, err = buildFilter(fs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(flt.Include) != 2 || flt.Include[0] != "deepseek" || flt.Include[1] != "gem" {
+		t.Errorf("Include = %v, want [deepseek gem]", flt.Include)
+	}
+}
+
 func TestBuildFilterDefaults(t *testing.T) {
 	writeConf(t, "")
 	fs := registerOptions(t)
