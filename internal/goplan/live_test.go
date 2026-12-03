@@ -60,6 +60,11 @@ func TestParseEndpointModels(t *testing.T) {
 	if ice := ep["iceman-contributor-free"]; ice == nil || !ice.Unlimited || !ice.Training {
 		t.Fatalf("iceman endpoint entry = %+v", ice)
 	}
+	// Non-chat models (decision, embedding) carry no console request
+	// estimates and no coding-agent meaning: they must not reach the snapshot.
+	if dec := ep["gemini-decision-1"]; dec != nil {
+		t.Fatalf("decision model leaked into endpoint map: %+v", dec)
+	}
 }
 
 func TestParseConsoleGo(t *testing.T) {
@@ -83,6 +88,27 @@ func TestParseConsoleGo(t *testing.T) {
 	}
 	// Free models carry an infinity marker, parsed as absent.
 	if beam := console["beamfree"]; beam.Reqs["go"] != 0 {
+		t.Fatalf("beam-free requests = %+v", beam.Reqs)
+	}
+}
+
+func TestParseConsoleGoNested(t *testing.T) {
+	// The console page wraps each value in extra number-formatting spans;
+	// the parser must dig through them to the digits.
+	console, err := ParseConsoleGo(fixture(t, "console-go-nested.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := console["kimik3"]; r.Reqs["go"] != 98 || r.Reqs["go-plus"] != 392 {
+		t.Fatalf("kimi-k3 requests = %+v", r.Reqs)
+	}
+	if u := console["kimik3"]; u.Usage["go"] != 15 || u.Usage["go-plus"] != 60 {
+		t.Fatalf("kimi-k3 usage = %+v", u.Usage)
+	}
+	if r := console["deepseekv41flash1017"]; r.Reqs["go"] != 43300 {
+		t.Fatalf("thousands separator = %+v", r.Reqs)
+	}
+	if beam := console["beamcontributor"]; beam.Reqs["go"] != 0 {
 		t.Fatalf("beam-free requests = %+v", beam.Reqs)
 	}
 }

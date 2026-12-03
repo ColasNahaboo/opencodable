@@ -1,5 +1,11 @@
 # History
 
+- v1.1.2-dev.2 2026-12-03 Live plan refresh fixed: OpenCode wrapped each
+  console Go page value in extra number-formatting spans, so every refresh
+  failed with "ERROR plan: refresh failed; using a N-old cached snapshot",
+  and the endpoint's new decision and embedding models (absent from the Go
+  page) made the merge reject the snapshot. The parser now digs through the
+  nested spans, and non-chat models are skipped before the merge.
 - v1.1.2-dev.1 2026-11-24 Bare command-line arguments are an OR grep:
   `opencodable gem qwen` shows only the models whose ID or name matches one
   of the arguments, case-insensitively — shorthand for `-include gem,qwen`,

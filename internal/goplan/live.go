@@ -57,7 +57,7 @@ type LiveSnapshot struct {
 
 var (
 	trRe     = regexp.MustCompile(`(?s)<tr[^>]*>(.*?)</tr>`)
-	planRe   = regexp.MustCompile(`data-plan="([\w-]+)"[^>]*>\s*<span[^>]*data-layer="current-value">([^<]*)<`)
+	planRe   = regexp.MustCompile(`data-plan="([\w-]+)"[^>]*>\s*<span[^>]*data-layer="current-value">(?:<span[^>]*>)*([^<]*)<`)
 	nameRe   = regexp.MustCompile(`data-layer="model-name"[^>]*title="([^"]*)"`)
 	tableRe  = regexp.MustCompile(`(?s)<table.*?</table>`)
 	nonAlnum = regexp.MustCompile(`[^a-z0-9]+`)
@@ -165,6 +165,7 @@ type endpointDoc struct {
 	Data []struct {
 		ID   string `json:"id"`
 		Name string `json:"name"`
+		Type string `json:"type"`
 		Cost struct {
 			Text struct {
 				Input struct {
@@ -199,6 +200,12 @@ func ParseEndpointModels(b []byte) (map[string]*EndpointModel, error) {
 	}
 	out := map[string]*EndpointModel{}
 	for _, m := range d.Data {
+		// The Go page and the plan only cover chat models; decision and
+		// embedding models have no console request estimates and no
+		// coding-agent meaning, so they never join the snapshot.
+		if m.Type != "" && m.Type != "chat" {
+			continue
+		}
 		e := &EndpointModel{
 			ID:        m.ID,
 			Name:      m.Name,
